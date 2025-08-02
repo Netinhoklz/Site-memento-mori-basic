@@ -1,0 +1,239 @@
+<!-- memento_mori/templates/resultado.html -->
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seu Tempo de Vida - Análise</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js e o plugin de datalabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+</head>
+<body>
+    <div class="container result-container">
+        <header>
+            <h1>Sua Vida em Perspectiva</h1>
+            <p>Baseado em uma expectativa de vida de 75 anos.</p>
+        </header>
+
+        <!-- Seção 1: Estatísticas de Vida -->
+        <section class="card stats-card">
+            <h2>Estatísticas da Sua Vida</h2>
+            <p class="big-stat">{{ percentual_vivido }}%</p>
+            <p class="stat-label">da sua vida já passou.</p>
+            <hr>
+            <p>Você ainda tem, aproximadamente:</p>
+            <div class="stats-grid">
+                <div><span>{{ anos_restantes }}</span> Anos</div>
+                <div><span>{{ semanas_restantes }}</span> Semanas</div>
+                <div><span>{{ dias_restantes }}</span> Dias</div>
+                <div><span>{{ horas_restantes }}</span> Horas</div>
+            </div>
+            <div class="countdown">
+                <p>... e <span id="segundos-restantes">{{ "{:,.0f}".format(segundos_restantes).replace(',', '.') }}</span> segundos.</p>
+                <p class="fading-text">Cada segundo está passando. Agora.</p>
+            </div>
+        </section>
+
+        <!-- Gráfico 1: Seu Dia de 24 Horas -->
+        <section class="card">
+            <h2>Seu Dia de 24 Horas</h2>
+            <p>Esta é a anatomia de um dia típico seu, com base nas médias semanais que você informou.</p>
+            <div class="chart-container">
+                <canvas id="diaChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Seção 2: Sua Vida, Ano a Ano -->
+        <section class="card">
+            <h2>Sua Vida, Ano a Ano</h2>
+            <p>Cada linha representa um "ano de vida" (52 semanas). Cada quadrado é uma semana.</p>
+            <div class="life-in-years-container">
+                {% for ano_data in anos_da_vida %}
+                <div class="year-row">
+                    <span class="age-label">{{ ano_data.idade }}</span>
+                    <div class="year-weeks-grid">
+                        {% for semana in ano_data.semanas %}
+                        <div class="week-box {{ semana.status }}" title="Ano {{ ano_data.idade }}"></div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="legend">
+                <div><span class="week-box passada"></span> Semanas vividas</div>
+                <div><span class="week-box futura"></span> Semanas restantes</div>
+            </div>
+        </section>
+
+        <!-- Seção 3: Distribuição da Vida (Barra Empilhada) -->
+        <section class="card">
+            <h2>Como Seus 75 Anos São Divididos</h2>
+            <p>Esta é a composição da sua vida inteira, se você mantiver os hábitos atuais.</p>
+            <canvas id="distribuicaoChart"></canvas>
+        </section>
+
+        <!-- Seção 4: Total de Anos por Atividade (Barras Separadas) -->
+        <section class="card">
+            <h2>Total de Anos por Atividade</h2>
+            <p>Veja uma comparação direta de quantos anos você dedicará a cada uma das suas principais atividades.</p>
+            <canvas id="vidaChart"></canvas>
+        </section>
+
+        <!-- Seção 5: Tabela de Resumo -->
+        <section class="card">
+            <h2>Resumo da Sua Vida (Valores Exatos)</h2>
+            <p>O tempo total dedicado a cada atividade ao longo de 75 anos:</p>
+            <table class="summary-table">
+                <thead>
+                    <tr><th>Atividade</th><th>Tempo Total na Vida</th></tr>
+                </thead>
+                <tbody>
+                    {% for atividade, tempo in tabela_resumo.items() %}
+                    <tr><td>{{ atividade }}</td><td>{{ tempo }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Seção 6: Reflexão Final -->
+        <section class="card reflection-card">
+            <h2>Uma Última Reflexão</h2>
+            <blockquote>
+                Com base nos seus hábitos atuais, você passará mais <strong>{{ reflexao_familia }}</strong> com sua família pelo resto da sua vida.
+                <br><br>
+                Isso é satisfatório para você?
+            </blockquote>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- ==   NOVA SEÇÃO DE VENDA DO CURSO AQUI    == -->
+        <!-- ============================================ -->
+        <section class="card cta-card">
+            <div class="cta-grid">
+                <div class="cta-image-container">
+                    <img src="static/images/img.png" alt="Busto de um filósofo estóico representando a sabedoria">
+                </div>
+                <div class="cta-content">
+                    <h3>Sua Jornada de Transformação Começa Agora</h3>
+                    <p>
+                        Você viu como o tempo é precioso. E se em apenas <strong>21 dias</strong> você pudesse aprender os segredos da Filosofia Estóica para construir uma vida com mais propósito, resiliência e significado?
+                    </p>
+                    <p><strong>Pare de desperdiçar as semanas que lhe restam.</strong></p>
+                    <a href="https://go.hotmart.com/I101158429G" target="_blank" rel="noopener noreferrer" class="cta-button">
+                        Fazer a minha vida valer a pena!
+                    </a>
+                </div>
+            </div>
+        </section>
+        <!-- ============================================ -->
+        <!-- ==         FIM DA NOVA SEÇÃO              == -->
+        <!-- ============================================ -->
+
+        <a href="{{ url_for('index') }}" class="back-link">Calcular Novamente</a>
+    </div>
+
+    <script>
+        // Contador de segundos
+        let segundos = {{ segundos_restantes }};
+        const contadorElemento = document.getElementById('segundos-restantes');
+        if (contadorElemento) { setInterval(() => { if (segundos > 0) { segundos--; contadorElemento.textContent = segundos.toLocaleString('pt-BR'); } }, 1000); }
+
+        Chart.register(ChartDataLabels);
+
+        const chartColors = {
+            trabalho: '#F59E0B', estudo: '#3B82F6', treino: '#8B5CF6', familia: '#10B981',
+            desperdicado: '#EF4444', sono: '#6366F1', outros: '#6B7280'
+        };
+
+        // GRÁFICO 1: Rosca (Seu Dia de 24 Horas)
+        const ctxDia = document.getElementById('diaChart').getContext('2d');
+        const dadosGraficoDia = {{ dados_grafico_dia | tojson }};
+        new Chart(ctxDia, {
+            type: 'doughnut',
+            data: {
+                labels: dadosGraficoDia.labels,
+                datasets: [{
+                    data: dadosGraficoDia.data,
+                    backgroundColor: [chartColors.trabalho, chartColors.estudo, chartColors.treino, chartColors.familia, chartColors.desperdicado, chartColors.sono, chartColors.outros],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { color: '#ffffff' } },
+                    datalabels: {
+                        formatter: (value, ctx) => {
+                            if (value === 0) return '';
+                            let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                            let percentage = (value * 100 / sum).toFixed(0) + "%";
+                            return percentage;
+                        },
+                        color: '#ffffff',
+                        font: { weight: 'bold', size: 14 }
+                    }
+                }
+            }
+        });
+
+        // GRÁFICO 2: Barra Empilhada (Distribuição da Vida)
+        const ctxDist = document.getElementById('distribuicaoChart').getContext('2d');
+        const dadosGraficoDistribuicao = {{ dados_grafico_distribuicao | tojson }};
+        new Chart(ctxDist, {
+            type: 'bar', data: dadosGraficoDistribuicao,
+            options: {
+                indexAxis: 'y', responsive: true,
+                plugins: {
+                    title: { display: false }, legend: { position: 'top', labels: { color: '#ffffff' } },
+                    tooltip: { callbacks: { label: (c) => `${c.dataset.label || ''}: ${c.parsed.x.toFixed(1)} anos (${((c.parsed.x/75)*100).toFixed(1)}%)` } },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold' },
+                        formatter: (value) => value > 0.5 ? value.toFixed(1) : ''
+                    }
+                },
+                scales: {
+                    x: { stacked: true, title: { display: true, text: 'Anos de Vida', color: '#a0aec0' }, ticks: { color: '#a0aec0' } },
+                    y: { stacked: true, ticks: { display: false } }
+                }
+            }
+        });
+
+        // GRÁFICO 3: Barras Horizontais Separadas (Comparação de Anos)
+        const ctxVida = document.getElementById('vidaChart').getContext('2d');
+        const dadosGraficoVida = {{ dados_grafico_vida | tojson }};
+        const vidaColors = [chartColors.desperdicado, chartColors.trabalho, chartColors.estudo, chartColors.familia, chartColors.treino, chartColors.sono];
+        new Chart(ctxVida, {
+            type: 'bar',
+            data: {
+                labels: dadosGraficoVida.labels,
+                datasets: [{ label: 'Anos da Vida Dedicados', data: dadosGraficoVida.data, backgroundColor: vidaColors, borderWidth: 1 }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Comparação de Anos por Atividade', color: '#ffffff' },
+                    datalabels: {
+                        color: '#ffffff',
+                        anchor: 'start',
+                        align: 'end',
+                        font: { weight: 'bold' },
+                        formatter: (value) => value.toFixed(1)
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, title: { display: true, text: 'Anos (de 75)', color: '#a0aec0' }, ticks: { color: '#a0aec0' } },
+                    y: { ticks: { color: '#a0aec0' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

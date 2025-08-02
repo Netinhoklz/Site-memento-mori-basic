@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seu Tempo de Vida - Análise</title>
+    <!-- CSS Específico para esta página -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js e o plugin de datalabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+</head>
+<style>/* memento_mori/style-resultado.css */
+
+:root {
+    --bg-color: #1a202c;
+    --card-bg-color: #2d3748;
+    --text-color: #edf2f7;
+    --primary-color: #e53e3e;
+    --secondary-color: #4299e1;
+    --font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 800px;
+    width: 100%;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    font-size: 1.2rem;
+    color: #a0aec0;
+    margin-bottom: 3rem;
+}
+
+.result-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.card {
+    background-color: var(--card-bg-color);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+.chart-container {
+    position: relative;
+    height: 400px;
+    width: 100%;
+    max-width: 500px;
+    margin: 1rem auto 0;
+}
+
+.life-in-years-container {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 1.5rem 0;
+}
+
+.year-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.age-label {
+    flex-shrink: 0;
+    width: 25px;
+    text-align: right;
+    font-size: 0.7rem;
+    color: #a0aec0;
+}
+
+.year-weeks-grid {
+    flex-grow: 1;
+    display: grid;
+    grid-template-columns: repeat(52, 1fr);
+    gap: 2px;
+}
+
+.week-box {
+    width: 100%;
+    padding-bottom: 100%;
+    border-radius: 2px;
+}
+
+.week-box.passada { background-color: var(--primary-color); }
+.week-box.futura { background-color: #4a5568; }
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    color: #a0aec0;
+}
+.legend div { display: flex; align-items: center; gap: 0.5rem; }
+.legend .week-box { width: 15px; height: 15px; padding: 0; }
+
+.stats-card .big-stat {
+    font-size: 5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 1rem 0 0;
+}
+.stats-card .stat-label {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: #a0aec0;
+}
+.stats-card hr { border-color: #4a5568; }
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.stats-grid div {
+    font-size: 1.2rem;
+}
+.stats-grid span {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--secondary-color);
+}
+.countdown { margin-top: 2rem; }
+.countdown #segundos-restantes { font-weight: bold; color: var(--secondary-color); }
+.fading-text { color: #a0aec0; font-style: italic; }
+
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+}
+.summary-table th, .summary-table td {
+    padding: 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid #4a5568;
+}
+.summary-table th { color: #a0aec0; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table td:last-child { font-weight: bold; }
+
+.reflection-card blockquote {
+    font-size: 1.5rem;
+    line-height: 1.6;
+    border-left: 4px solid var(--primary-color);
+    padding-left: 1.5rem;
+    margin: 1rem 0;
+    text-align: left;
+    font-style: italic;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: bold;
+    padding-bottom: 2rem;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* =================================== */
+/* == ESTILOS PARA A SEÇÃO DE VENDA == */
+/* =================================== */
+
+.cta-card {
+    border: 2px solid var(--secondary-color);
+}
+
+.cta-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr; /* Coluna da imagem com largura fixa, texto flexível */
+    gap: 2rem;
+    align-items: center;
+}
+
+.cta-image-container img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1; /* Garante que a imagem seja sempre um quadrado 1x1 */
+    object-fit: cover; /* Evita que a imagem se distorça */
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.cta-content {
+    text-align: left;
+}
+
+.cta-content h3 {
+    font-size: 1.8rem;
+    color: var(--secondary-color); /* Usa a cor secundária para dar destaque */
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.cta-content p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.cta-button {
+    display: inline-block;
+    background-color: #10B981; /* Verde, cor positiva para ação */
+    color: white;
+    padding: 0.9rem 1.8rem;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    transition: background-color 0.3s, transform 0.2s;
+    text-align: center;
+}
+
+.cta-button:hover {
+    background-color: #059669;
+    transform: translateY(-2px);
+}
+
+
+/* -- Estilos para telas menores (Responsividade) -- */
+@media (max-width: 768px) {
+    .cta-grid {
+        grid-template-columns: 1fr; /* Muda para uma única coluna */
+        text-align: center;
+    }
+
+    .cta-image-container {
+        max-width: 200px;
+        margin: 0 auto 1.5rem auto; /* Centraliza a imagem e adiciona espaço abaixo */
+    }
+
+    .cta-content {
+        text-align: center; /* Centraliza o texto e o botão */
+    }
+}</style>
+<body>
+    <div class="container result-container">
+        <header>
+            <h1>Sua Vida em Perspectiva</h1>
+            <p>Baseado em uma expectativa de vida de 75 anos.</p>
+        </header>
+
+        <!-- Seção 1: Estatísticas de Vida (com IDs para preenchimento) -->
+        <section class="card stats-card">
+            <h2>Estatísticas da Sua Vida</h2>
+            <p class="big-stat"><span id="percentual-vivido"></span>%</p>
+            <p class="stat-label">da sua vida já passou.</p>
+            <hr>
+            <p>Você ainda tem, aproximadamente:</p>
+            <div class="stats-grid">
+                <div><span><span id="anos-restantes"></span></span> Anos</div>
+                <div><span><span id="semanas-restantes"></span></span> Semanas</div>
+                <div><span><span id="dias-restantes"></span></span> Dias</div>
+                <div><span><span id="horas-restantes"></span></span> Horas</div>
+            </div>
+            <div class="countdown">
+                <p>... e <span id="segundos-restantes"></span> segundos.</p>
+                <p class="fading-text">Cada segundo está passando. Agora.</p>
+            </div>
+        </section>
+
+        <!-- Gráfico 1: Seu Dia de 24 Horas -->
+        <section class="card">
+            <h2>Seu Dia de 24 Horas</h2>
+            <p>Esta é a anatomia de um dia típico seu, com base nas médias semanais que você informou.</p>
+            <div class="chart-container"><canvas id="diaChart"></canvas></div>
+        </section>
+
+        <!-- Seção 2: Sua Vida, Ano a Ano (container será preenchido via JS) -->
+        <section class="card">
+            <h2>Sua Vida, Ano a Ano</h2>
+            <p>Cada linha representa um "ano de vida" (52 semanas). Cada quadrado é uma semana.</p>
+            <div id="life-in-years-container" class="life-in-years-container"></div>
+            <div class="legend">
+                <div><span class="week-box passada"></span> Semanas vividas</div>
+                <div><span class="week-box futura"></span> Semanas restantes</div>
+            </div>
+        </section>
+
+        <!-- Seção 3: Distribuição da Vida (Barra Empilhada) -->
+        <section class="card">
+            <h2>Como Seus 75 Anos São Divididos</h2>
+            <p>Esta é a composição da sua vida inteira, se você mantiver os hábitos atuais.</p>
+            <canvas id="distribuicaoChart"></canvas>
+        </section>
+
+        <!-- Seção 4: Total de Anos por Atividade (Barras Separadas) -->
+        <section class="card">
+            <h2>Total de Anos por Atividade</h2>
+            <p>Veja uma comparação direta de quantos anos você dedicará a cada uma das suas principais atividades.</p>
+            <canvas id="vidaChart"></canvas>
+        </section>
+
+        <!-- Seção 5: Tabela de Resumo (tbody será preenchido via JS) -->
+        <section class="card">
+            <h2>Resumo da Sua Vida (Valores Exatos)</h2>
+            <p>O tempo total dedicado a cada atividade ao longo de 75 anos:</p>
+            <table class="summary-table">
+                <thead>
+                    <tr><th>Atividade</th><th>Tempo Total na Vida</th></tr>
+                </thead>
+                <tbody id="summary-table-body"></tbody>
+            </table>
+        </section>
+
+        <!-- Seção 6: Reflexão Final (span será preenchido via JS) -->
+        <section class="card reflection-card">
+            <h2>Uma Última Reflexão</h2>
+            <blockquote>
+                Com base nos seus hábitos atuais, você passará mais <strong id="reflexao-familia"></strong> com sua família pelo resto da sua vida.
+                <br><br>
+                Isso é satisfatório para você?
+            </blockquote>
+        </section>
+        
+        <!-- ============================================ -->
+        <!-- ==   NOVA SEÇÃO DE VENDA DO CURSO AQUI    == -->
+        <!-- ============================================ -->
+        <section class="card cta-card">
+            <div class="cta-grid">
+                <div class="cta-image-container">
+                    <!-- IMPORTANTE: Substitua este link por uma imagem real do seu curso -->
+                    <img src="img.png" alt="Busto de um filósofo estóico representando a sabedoria">
+                </div>
+                <div class="cta-content">
+                    <h3>Sua Jornada de Transformação Começa Agora</h3>
+                    <p>
+                        Você viu como o tempo é precioso. E se em apenas <strong>21 dias</strong> você pudesse aprender os segredos da Filosofia Estóica para construir uma vida com mais propósito, resiliência e significado?
+                    </p>
+                    <p><strong>Pare de desperdiçar as semanas que lhe restam.</strong></p>
+                    <a href="https://go.hotmart.com/I101158429G" target="_blank" rel="noopener noreferrer" class="cta-button">
+                        Fazer a minha vida valer a pena!
+                    </a>
+                </div>
+            </div>
+        </section>
+        <!-- ============================================ -->
+        <!-- ==         FIM DA NOVA SEÇÃO              == -->
+        <!-- ============================================ -->
+
+        <a href="index.html" class="back-link">Calcular Novamente</a>
+    </div>
+
+    <!-- O SCRIPT JAVASCRIPT CONTINUA O MESMO, SEM ALTERAÇÕES -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedData = localStorage.getItem('mementoMoriData');
+        if (!savedData) {
+            window.location.href = 'index.html';
+            return;
+        }
+        const data = JSON.parse(savedData);
+        function converterHorasParaTempo(totalHoras) {
+            if (totalHoras < 0) totalHoras = 0;
+            const totalMinutos = totalHoras * 60;
+            const anos = Math.floor(totalMinutos / (365.25 * 24 * 60));
+            let minutosRestantes = totalMinutos % (365.25 * 24 * 60);
+            const meses = Math.floor(minutosRestantes / (30.44 * 24 * 60));
+            minutosRestantes %= (30.44 * 24 * 60);
+            const dias = Math.floor(minutosRestantes / (24 * 60));
+            minutosRestantes %= (24 * 60);
+            const horas = Math.floor(minutosRestantes / 60);
+            const minutos = Math.floor(minutosRestantes % 60);
+            return `${anos} anos, ${meses} meses, ${dias} dias, ${horas} horas e ${minutos} minutos`;
+        }
+        const dataNascimento = new Date(data.dob + "T00:00:00");
+        const hSonoDia = parseFloat(data.tempo_sono);
+        const hDesperdicadoDia = parseFloat(data.tempo_desperdicado);
+        const hEstudoDia = parseFloat(data.tempo_estudo);
+        const hTreinoDia = parseFloat(data.tempo_treino);
+        const hFamiliaDia = parseFloat(data.tempo_familia);
+        const hTrabalhoDia = parseFloat(data.tempo_trabalho);
+        const diasEstudoSemana = parseInt(data.dias_estudo);
+        const diasTreinoSemana = parseInt(data.dias_treino);
+        const diasFamiliaSemana = parseInt(data.dias_familia);
+        const diasTrabalhoSemana = parseInt(data.dias_trabalho);
+        const hoje = new Date();
+        const expectativaVidaAnos = 75;
+        const dataMorteEstimada = new Date(dataNascimento.getTime());
+        dataMorteEstimada.setFullYear(dataNascimento.getFullYear() + expectativaVidaAnos);
+        let tempoRestanteMs = dataMorteEstimada.getTime() - hoje.getTime();
+        if (tempoRestanteMs < 0) tempoRestanteMs = 0;
+        const idadeMs = hoje.getTime() - dataNascimento.getTime();
+        const diasVividos = idadeMs / (1000 * 60 * 60 * 24);
+        const semanasVividas = Math.floor(diasVividos / 7);
+        const totalSemanasVidaTeorica = expectativaVidaAnos * 52;
+        const percentualVivido = Math.min(100, (semanasVividas / totalSemanasVidaTeorica) * 100);
+        const diasRestantes = tempoRestanteMs / (1000 * 60 * 60 * 24);
+        const anosRestantes = diasRestantes / 365.25;
+        const semanasRestantes = diasRestantes / 7;
+        const horasRestantes = diasRestantes * 24;
+        const segundosRestantes = tempoRestanteMs / 1000;
+        const containerAnos = document.getElementById('life-in-years-container');
+        let gridHtml = '';
+        for (let anoIdade = 0; anoIdade < expectativaVidaAnos; anoIdade++) {
+            gridHtml += `<div class="year-row"><span class="age-label">${anoIdade + 1}</span><div class="year-weeks-grid">`;
+            for (let semanaNoAno = 0; semanaNoAno < 52; semanaNoAno++) {
+                const status = (anoIdade * 52 + semanaNoAno) < semanasVividas ? 'passada' : 'futura';
+                gridHtml += `<div class="week-box ${status}" title="Ano ${anoIdade + 1}"></div>`;
+            }
+            gridHtml += `</div></div>`;
+        }
+        containerAnos.innerHTML = gridHtml;
+        const hMediaTrabalho = (hTrabalhoDia * diasTrabalhoSemana) / 7;
+        const hMediaEstudo = (hEstudoDia * diasEstudoSemana) / 7;
+        const hMediaTreino = (hTreinoDia * diasTreinoSemana) / 7;
+        const hMediaFamilia = (hFamiliaDia * diasFamiliaSemana) / 7;
+        const horasDiaAlocadas = hMediaTrabalho + hMediaEstudo + hMediaTreino + hMediaFamilia + hDesperdicadoDia + hSonoDia;
+        const horasOutrosDia = Math.max(0, 24 - horasDiaAlocadas);
+        const dadosGraficoDia = {
+            labels: ['Trabalho', 'Estudo', 'Treino', 'Família', 'Desperdiçado', 'Sono', 'Outras Atividades'],
+            data: [hMediaTrabalho, hMediaEstudo, hMediaTreino, hMediaFamilia, hDesperdicadoDia, hSonoDia, horasOutrosDia].map(v => v.toFixed(2))
+        };
+        const horasPorAno = 24 * 365.25;
+        const totalHorasTrabalho = hMediaTrabalho * 365.25 * expectativaVidaAnos;
+        const totalHorasEstudo = hMediaEstudo * 365.25 * expectativaVidaAnos;
+        const totalHorasTreino = hMediaTreino * 365.25 * expectativaVidaAnos;
+        const totalHorasFamilia = hMediaFamilia * 365.25 * expectativaVidaAnos;
+        const totalHorasDesperdicado = hDesperdicadoDia * 365.25 * expectativaVidaAnos;
+        const totalHorasSono = hSonoDia * 365.25 * expectativaVidaAnos;
+        const anosDesperdicados = totalHorasDesperdicado / horasPorAno;
+        const anosTrabalho = totalHorasTrabalho / horasPorAno;
+        const anosEstudo = totalHorasEstudo / horasPorAno;
+        const anosFamilia = totalHorasFamilia / horasPorAno;
+        const anosTreino = totalHorasTreino / horasPorAno;
+        const anosSono = totalHorasSono / horasPorAno;
+        const dadosGraficoVida = {
+            labels: ["Desperdiçado", "Trabalho", "Estudo", "Família", "Treino", "Sono"],
+            data: [anosDesperdicados, anosTrabalho, anosEstudo, anosFamilia, anosTreino, anosSono].map(v => v.toFixed(2))
+        };
+        const horasRegistradasVida = totalHorasTrabalho + totalHorasEstudo + totalHorasTreino + totalHorasFamilia + totalHorasDesperdicado + totalHorasSono;
+        const horasOutrosVida = Math.max(0, (expectativaVidaAnos * horasPorAno) - horasRegistradasVida);
+        const anosOutros = horasOutrosVida / horasPorAno;
+        const dadosGraficoDistribuicao = {
+            labels: ['Sua Vida'],
+            datasets: [
+                { label: 'Tempo Desperdiçado', data: [anosDesperdicados.toFixed(2)], backgroundColor: '#EF4444' },
+                { label: 'Trabalho', data: [anosTrabalho.toFixed(2)], backgroundColor: '#F59E0B' },
+                { label: 'Estudo', data: [anosEstudo.toFixed(2)], backgroundColor: '#3B82F6' },
+                { label: 'Família', data: [anosFamilia.toFixed(2)], backgroundColor: '#10B981' },
+                { label: 'Treino', data: [anosTreino.toFixed(2)], backgroundColor: '#8B5CF6' },
+                { label: 'Sono', data: [anosSono.toFixed(2)], backgroundColor: '#6366F1' },
+                { label: 'Outros', data: [anosOutros.toFixed(2)], backgroundColor: '#6B7280' }
+            ]
+        };
+        const tabelaResumo = {
+            "Tempo de Sono": converterHorasParaTempo(totalHorasSono),
+            "Tempo Desperdiçado": converterHorasParaTempo(totalHorasDesperdicado),
+            "Tempo no Trabalho": converterHorasParaTempo(totalHorasTrabalho),
+            "Tempo de Estudo": converterHorasParaTempo(totalHorasEstudo),
+            "Tempo de Treino": converterHorasParaTempo(totalHorasTreino),
+            "Tempo com a Família": converterHorasParaTempo(totalHorasFamilia)
+        };
+        const horasRestantesFamilia = hMediaFamilia * diasRestantes;
+        const reflexaoFamilia = converterHorasParaTempo(horasRestantesFamilia);
+        document.getElementById('percentual-vivido').textContent = percentualVivido.toFixed(2);
+        document.getElementById('anos-restantes').textContent = anosRestantes.toFixed(2);
+        document.getElementById('semanas-restantes').textContent = semanasRestantes.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        document.getElementById('dias-restantes').textContent = diasRestantes.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        document.getElementById('horas-restantes').textContent = horasRestantes.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        const tableBody = document.getElementById('summary-table-body');
+        for (const [atividade, tempo] of Object.entries(tabelaResumo)) {
+            const row = tableBody.insertRow();
+            row.insertCell(0).textContent = atividade;
+            row.insertCell(1).textContent = tempo;
+        }
+        document.getElementById('reflexao-familia').textContent = reflexaoFamilia;
+        let segundos = segundosRestantes;
+        const contadorElemento = document.getElementById('segundos-restantes');
+        if (contadorElemento) {
+            contadorElemento.textContent = segundos.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+            setInterval(() => {
+                if (segundos > 0) {
+                    segundos--;
+                    contadorElemento.textContent = segundos.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+                }
+            }, 1000);
+        }
+        Chart.register(ChartDataLabels);
+        const chartColors = {
+            trabalho: '#F59E0B', estudo: '#3B82F6', treino: '#8B5CF6', familia: '#10B981',
+            desperdicado: '#EF4444', sono: '#6366F1', outros: '#6B7280'
+        };
+        const ctxDia = document.getElementById('diaChart').getContext('2d');
+        new Chart(ctxDia, {
+            type: 'doughnut',
+            data: {
+                labels: dadosGraficoDia.labels,
+                datasets: [{
+                    data: dadosGraficoDia.data,
+                    backgroundColor: [chartColors.trabalho, chartColors.estudo, chartColors.treino, chartColors.familia, chartColors.desperdicado, chartColors.sono, chartColors.outros],
+                    hoverOffset: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#ffffff' } }, datalabels: { formatter: (value, ctx) => { if (value == 0) return ''; let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => parseFloat(a) + parseFloat(b), 0); let percentage = (value * 100 / sum).toFixed(0) + "%"; return percentage; }, color: '#ffffff', font: { weight: 'bold', size: 14 }}}}
+        });
+        const ctxDist = document.getElementById('distribuicaoChart').getContext('2d');
+        new Chart(ctxDist, {
+            type: 'bar', data: dadosGraficoDistribuicao,
+            options: { indexAxis: 'y', responsive: true, plugins: { title: { display: false }, legend: { position: 'top', labels: { color: '#ffffff' } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label || ''}: ${parseFloat(c.parsed.x).toFixed(1)} anos (${((c.parsed.x/75)*100).toFixed(1)}%)` } }, datalabels: { color: '#ffffff', font: { weight: 'bold' }, formatter: (value) => value > 0.5 ? parseFloat(value).toFixed(1) : '' }}, scales: { x: { stacked: true, title: { display: true, text: 'Anos de Vida', color: '#a0aec0' }, ticks: { color: '#a0aec0' } }, y: { stacked: true, ticks: { display: false } } } }
+        });
+        const ctxVida = document.getElementById('vidaChart').getContext('2d');
+        const vidaColors = [chartColors.desperdicado, chartColors.trabalho, chartColors.estudo, chartColors.familia, chartColors.treino, chartColors.sono];
+        new Chart(ctxVida, {
+            type: 'bar',
+            data: { labels: dadosGraficoVida.labels, datasets: [{ label: 'Anos da Vida Dedicados', data: dadosGraficoVida.data, backgroundColor: vidaColors, borderWidth: 1 }] },
+            options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'Comparação de Anos por Atividade', color: '#ffffff' }, datalabels: { color: '#ffffff', anchor: 'start', align: 'end', font: { weight: 'bold' }, formatter: (value) => parseFloat(value).toFixed(1) } }, scales: { x: { beginAtZero: true, title: { display: true, text: 'Anos (de 75)', color: '#a0aec0' }, ticks: { color: '#a0aec0' } }, y: { ticks: { color: '#a0aec0' } } } }
+        });
+    });
+    </script>
+</body>
+</html>

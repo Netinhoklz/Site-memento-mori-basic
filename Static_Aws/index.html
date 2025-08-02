@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memento Mori: Seu Tempo é Finito</title>
+    <!-- CSS Específico para esta página -->
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<style>/* memento_mori/style-index.css */
+
+:root {
+    --bg-color: #1a202c;
+    --card-bg-color: #2d3748;
+    --text-color: #edf2f7;
+    --primary-color: #e53e3e;
+    --font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 800px;
+    width: 100%;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    font-size: 1.2rem;
+    color: #a0aec0;
+    margin-bottom: 3rem;
+}
+
+.input-form {
+    background-color: var(--card-bg-color);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.input-form h2 {
+    margin-top: 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #4a5568;
+    padding-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #a0aec0;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.8rem;
+    background-color: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 4px;
+    color: var(--text-color);
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+button[type="submit"] {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+button[type="submit"]:hover {
+    background-color: #c53030;
+}</style>
+<body>
+    <div class="container">
+        <header>
+            <h1>Memento Mori</h1>
+            <p>Lembre-se de que você vai morrer. Use seu tempo com sabedoria.</p>
+        </header>
+
+        <main>
+            <!-- O formulário agora tem um ID para ser acessado pelo JavaScript -->
+            <form id="life-form" class="input-form">
+                <h2>Conte-nos sobre sua vida:</h2>
+
+                <div class="form-group">
+                    <label for="dob">Qual a sua data de nascimento?</label>
+                    <input type="date" id="dob" name="dob" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tempo_sono">Quantas horas por dia, em média, você dorme?</label>
+                    <input type="number" id="tempo_sono" name="tempo_sono" step="0.5" min="0" value="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tempo_desperdicado">Quantas horas por dia você passa no celular ou desperdiça?</label>
+                    <input type="number" id="tempo_desperdicado" name="tempo_desperdicado" step="0.5" min="0" value="3" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tempo_trabalho">Horas de trabalho/dia:</label>
+                        <input type="number" id="tempo_trabalho" name="tempo_trabalho" step="0.5" min="0" value="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dias_trabalho">Dias por semana:</label>
+                        <input type="number" id="dias_trabalho" name="dias_trabalho" min="0" max="7" value="5" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tempo_estudo">Horas de estudo/dia:</label>
+                        <input type="number" id="tempo_estudo" name="tempo_estudo" step="0.5" min="0" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dias_estudo">Dias por semana:</label>
+                        <input type="number" id="dias_estudo" name="dias_estudo" min="0" max="7" value="5" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tempo_treino">Horas de treino/dia:</label>
+                        <input type="number" id="tempo_treino" name="tempo_treino" step="0.5" min="0" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dias_treino">Dias por semana:</label>
+                        <input type="number" id="dias_treino" name="dias_treino" min="0" max="7" value="3" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tempo_familia">Horas com família/dia:</label>
+                        <input type="number" id="tempo_familia" name="tempo_familia" step="0.5" min="0" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dias_familia">Dias por semana:</label>
+                        <input type="number" id="dias_familia" name="dias_familia" min="0" max="7" value="7" required>
+                    </div>
+                </div>
+
+                <button type="submit">Calcular Meu Tempo</button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // Adiciona um listener para o evento de submit do formulário
+        document.getElementById('life-form').addEventListener('submit', function(event) {
+            // Previne o comportamento padrão de recarregar a página
+            event.preventDefault();
+
+            // Cria um objeto para armazenar todos os dados do formulário
+            const formData = {
+                dob: document.getElementById('dob').value,
+                tempo_sono: document.getElementById('tempo_sono').value,
+                tempo_desperdicado: document.getElementById('tempo_desperdicado').value,
+                tempo_trabalho: document.getElementById('tempo_trabalho').value,
+                dias_trabalho: document.getElementById('dias_trabalho').value,
+                tempo_estudo: document.getElementById('tempo_estudo').value,
+                dias_estudo: document.getElementById('dias_estudo').value,
+                tempo_treino: document.getElementById('tempo_treino').value,
+                dias_treino: document.getElementById('dias_treino').value,
+                tempo_familia: document.getElementById('tempo_familia').value,
+                dias_familia: document.getElementById('dias_familia').value,
+            };
+
+            // Salva o objeto de dados no localStorage como uma string JSON
+            localStorage.setItem('mementoMoriData', JSON.stringify(formData));
+
+            // Redireciona o usuário para a página de resultados
+            window.location.href = 'resultado.html';
+        });
+    </script>
+</body>
+</html>
